@@ -1,0 +1,38 @@
+name: Apex Live Cloud Screening Engine
+
+on:
+  # This adds a manual "Run Workflow" input button inside your GitHub account panel
+  workflow_dispatch:
+    inputs:
+      target_name:
+        description: 'Enter individual or corporate name to screen:'
+        required: true
+        default: 'Elon Musk'
+
+jobs:
+  screen:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pull Code to Cloud Container
+        uses: actions/checkout@v4
+
+      - name: Provision Python Environment
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Initialize Fast Package Engine (uv)
+        run: |
+          curl -LsSf https://astral.sh/uv/install.sh | sh
+          echo "$HOME/.local/bin" >> $GITHUB_PATH
+
+      - name: Install Secure Compliance Scrapers
+        run: |
+          uv pip install --system duckduckgo_search
+
+      - name: Execute Dual-Engine Scan
+        env:
+          INPUT_TARGET: ${{ github.event.inputs.target_name }}
+        run: |
+          # Tricks the python script into reading the GitHub button input automatically
+          echo "$INPUT_TARGET" | python app.py
